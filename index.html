@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wordle Koding</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #121213; color: white; }
+        h1 { margin-top: 20px; }
+        #game-board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 5px; margin-top: 20px; }
+        .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+        .tile { width: 50px; height: 50px; border: 2px solid #3a3a3c; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; text-transform: uppercase; }
+        
+        /* Warna Status */
+        .correct { background-color: #538d4e; border-color: #538d4e; } /* Hijau: Huruf & Posisi Benar */
+        .present { background-color: #b59f3b; border-color: #b59f3b; } /* Kuning: Huruf Benar, Posisi Salah */
+        .absent { background-color: #3a3a3c; border-color: #3a3a3c; }  /* Abu-abu: Huruf Salah */
+
+        #message { margin-top: 20px; font-size: 18px; font-weight: bold; color: #ffd700; }
+        input { margin-top: 10px; padding: 10px; text-transform: uppercase; text-align: center; font-size: 18px; width: 200px; }
+    </style>
+</head>
+<body>
+
+    <h1>WORDLE INDO</h1>
+    <div id="game-board"></div>
+    
+    <div id="message">Tebak kata 6 huruf!</div>
+    <input type="text" id="guess-input" maxlength="6" placeholder="Ketik 6 huruf...">
+    <p style="font-size: 12px; color: #888;">Tekan ENTER untuk menebak</p>
+
+    <script>
+        const targetWord = "BAHLIL"; // Kata Bahlilrahasia
+        let currentAttempt = 0;
+        const maxAttempts = 6;
+        const board = document.getElementById("game-board");
+        const input = document.getElementById("guess-input");
+        const message = document.getElementById("message");
+
+        // Membuat papan permainan 6x6
+        for (let i = 0; i < maxAttempts; i++) {
+            const row = document.createElement("div");
+            row.className = "row";
+            for (let j = 0; j < 6; j++) {
+                const tile = document.createElement("div");
+                tile.className = "tile";
+                row.appendChild(tile);
+            }
+            board.appendChild(row);
+        }
+
+        input.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                const guess = input.value.toUpperCase();
+                
+                if (guess.length !== 6) {
+                    message.innerText = "Harus 6 huruf!";
+                    return;
+                }
+
+                checkGuess(guess);
+                input.value = "";
+            }
+        });
+
+        function checkGuess(guess) {
+            const rows = document.getElementsByClassName("row");
+            const tiles = rows[currentAttempt].children;
+            const targetArray = targetWord.split("");
+
+            for (let i = 0; i < 6; i++) {
+                const letter = guess[i];
+                tiles[i].innerText = letter;
+
+                if (letter === targetWord[i]) {
+                    tiles[i].classList.add("correct");
+                } else if (targetWord.includes(letter)) {
+                    tiles[i].classList.add("present");
+                } else {
+                    tiles[i].classList.add("absent");
+                }
+            }
+
+            if (guess === targetWord) {
+                message.innerText = "SELAMAT! Kamu Menang! 🎉";
+                input.disabled = true;
+            } else {
+                currentAttempt++;
+                if (currentAttempt === maxAttempts) {
+                    message.innerText = "GAME OVER. Katanya adalah: " + targetWord;
+                    input.disabled = true;
+                } else {
+                    message.innerText = "Coba lagi! Kesempatan: " + (maxAttempts - currentAttempt);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
